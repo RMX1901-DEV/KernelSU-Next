@@ -323,6 +323,11 @@ $(info -- KSU_NEXT: patching selinux/include/objsec.h for selinux_cred)
 $(shell sed -i '/#endif \/\* _SELINUX_OBJSEC_H_ \*\//i\static inline struct task_security_struct *selinux_cred(const struct cred *cred)\n{\n\treturn cred->security;\n}\n' $(srctree)/security/selinux/include/objsec.h)
 endif
 
+# Older kernels that backported the LSM name argument of security_add_hooks()
+ifeq ($(shell grep -q "struct security_hook_list \*hooks, int count,$$" $(srctree)/include/linux/lsm_hooks.h; echo $$?),0)
+ccflags-y += -DKSU_COMPAT_HAS_LSM_NAME_ARG
+endif
+
 # SELinux drivers check
 ifeq ($(shell grep -q "current_sid(void)" $(srctree)/security/selinux/include/objsec.h; echo $$?),0)
 ccflags-y += -DKSU_COMPAT_HAS_CURRENT_SID
